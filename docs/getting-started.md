@@ -28,6 +28,8 @@ New directories are often refused ("A Fabric trial isn't available for your acco
 1. **Workspaces** → **New workspace**. Name it `marketing-dev`.
 2. Under **Advanced**, choose the **Trial** license mode (or **Fabric** and your F2 capacity), then **Apply**.
 
+3. **Shorten the Spark session timeout:** **Workspace settings** → **Data Engineering/Science** → **Spark settings** → **Jobs** → session timeout **5 minutes** → **Save**. A notebook keeps its Spark session open after it finishes, about 20 minutes by default. On F2 only one session fits, so the next notebook fails with `TooManyRequestsForCapacity` until it closes. You can also stop a session with the red square in the notebook toolbar.
+
 The trial uses one workspace. Test and prod workspaces come later ([ADR 0003](../adr/0003-workspace-per-environment.md)).
 
 ## 3. Create the three lakehouses

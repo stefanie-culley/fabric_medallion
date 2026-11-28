@@ -242,3 +242,6 @@ write_monthly("crm", "conversion", conversions, CRM_TIME_ZONE)
 
 for path in sorted(Path(output_root).glob("*/*/*/*.csv")):
     print(path.relative_to(output_root), sum(1 for _ in open(path, encoding="utf-8")) - 1, "rows")
+
+# %% Free the capacity: end this Spark session. Only for notebooks you run by hand.
+notebookutils.session.stop()
