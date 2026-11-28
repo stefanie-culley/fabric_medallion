@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "gold_build_ad_spend_daily",
+    "description": "Build the ad_spend_daily fact in gold.marketing.ad_spend_daily"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "26c13781-1f14-4dbd-812d-908cc5bdb369"
+  }
+}
