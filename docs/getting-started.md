@@ -59,14 +59,16 @@ CREATE SCHEMA IF NOT EXISTS gold.logging;
 ```
 
 ## 6. Add the notebooks
-For each file below, create a notebook with the same name and copy the code in. Each `# %%` line starts a new cell. On the cell marked `[parameters]`, open the cell's **...** menu and select **Toggle parameter cell**.
+Import each notebook: in `marketing-dev`, **Import** → **Notebook** → **From this computer** → pick the `.ipynb` file. Cells and the parameters cell come in ready. Then rename the notebook as below.
 
-| Notebook | From | Default lakehouse |
+| Notebook | Import | Default lakehouse |
 |---|---|---|
-| `generate_sample_data` | [generate_sample_data.py](../templates/notebooks/generate_sample_data.py) | `bronze` |
-| `data_quality_checks` | [data_quality_checks.py](../templates/notebooks/data_quality_checks.py) | none |
-| `bronze_load_ads_campaign` | [bronze_load_template.py](../templates/notebooks/bronze_load_template.py) | `bronze` |
-| `silver_clean_campaign` | [silver_clean_template.py](../templates/notebooks/silver_clean_template.py) | `silver` |
+| `generate_sample_data` | [generate_sample_data.ipynb](../templates/notebooks/generate_sample_data.ipynb) | `bronze` |
+| `data_quality_checks` | [data_quality_checks.ipynb](../templates/notebooks/data_quality_checks.ipynb) | none |
+| `bronze_load_ads_campaign` | [bronze_load_template.ipynb](../templates/notebooks/bronze_load_template.ipynb) | `bronze` |
+| `silver_clean_campaign` | [silver_clean_template.ipynb](../templates/notebooks/silver_clean_template.ipynb) | `silver` (also add `bronze`) |
+
+The `.py` files next to them hold the same code for reading on GitHub. If you paste a `.py` file instead, Fabric puts it all in one cell; split it at each `# %%` line, and keep `%run` alone in its cell.
 
 Set the default lakehouse in the notebook's **Explorer** pane: **Add data items** → pick the lakehouse.
 
