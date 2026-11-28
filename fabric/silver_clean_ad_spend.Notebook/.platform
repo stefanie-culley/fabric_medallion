@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "silver_clean_ad_spend",
+    "description": "Clean ads ad_spend into silver.marketing.ad_spend"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "aeabe37a-f6e3-4923-b8a0-a27bdbf63acd"
+  }
+}

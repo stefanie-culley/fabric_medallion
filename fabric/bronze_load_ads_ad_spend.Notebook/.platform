@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "bronze_load_ads_ad_spend",
+    "description": "Load ads ad_spend files into bronze.ads.ad_spend"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e4e18b9a-936c-4131-a92b-ff433a032a78"
+  }
+}
