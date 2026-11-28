@@ -20,6 +20,7 @@ Copy into the PR description and tick each item, or explain why it doesn't apply
 ## Quality
 - [ ] Data quality checks added for new tables (see [05 Data quality](../standards/05-data-quality.md))
 - [ ] Ran end to end in a dev/feature workspace; run log attached or linked
+- [ ] Changed a template in `templates/notebooks/`? Ran `python scripts/convert_templates_to_notebooks.py` so the `.ipynb` files match
 
 ## Security
 - [ ] No secrets in code
