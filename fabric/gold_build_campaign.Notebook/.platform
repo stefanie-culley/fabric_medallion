@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "gold_build_campaign",
+    "description": "Build the campaign dimension in gold.marketing.campaign"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e03e9fe0-dc1a-4f0f-8279-b5194b37c204"
+  }
+}
