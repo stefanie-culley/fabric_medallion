@@ -29,7 +29,8 @@ This repository is the team's standard for building lakehouse solutions in **Mic
 ### Templates
 - [Bronze ingest notebook](templates/notebooks/bronze_load_template.py)
 - [Silver transform notebook](templates/notebooks/silver_clean_template.py)
-- [Gold build notebook](templates/notebooks/gold_build_template.py)
+- [Gold dimension notebook](templates/notebooks/gold_build_dimension_template.py)
+- [Gold fact notebook](templates/notebooks/gold_build_fact_template.py)
 - [Data quality checks notebook](templates/notebooks/data_quality_checks.py)
 - [PR checklist](templates/pr-checklist.md)
 

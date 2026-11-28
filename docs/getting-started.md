@@ -90,5 +90,6 @@ One warning is expected: a campaign with an unknown channel. See [samples/README
 Workspace **Source control** → select the changed items → **Commit**. Then open a pull request from `dev` to `main` on GitHub.
 
 ## Next steps
-- Add Silver notebooks for `ad_spend`, `session`, `lead` and `conversion`, then run the [Gold template](../templates/notebooks/gold_build_template.py).
+- Ads end to end (files → Bronze → Silver → Gold) is in the `fabric/` folder: `bronze_load_ads_ad_spend`, `silver_clean_ad_spend`, `gold_build_campaign`, `gold_build_ad_spend_daily`. Get them with **Source control** → **Update all**.
+- Add Silver notebooks for `session`, `lead` and `conversion`, then Gold with the [dimension](../templates/notebooks/gold_build_dimension_template.py) and [fact](../templates/notebooks/gold_build_fact_template.py) templates.
 - Wire the notebooks into a `marketing_daily_run` pipeline ([04 Ingestion](../standards/04-ingestion-and-orchestration.md)).
