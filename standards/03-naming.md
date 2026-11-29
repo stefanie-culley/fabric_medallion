@@ -14,16 +14,17 @@ General rules:
 
 `<domain>-<env>`, e.g. `marketing-dev`, `marketing-prod`. `<env>` is one of `dev`, `test`, `prod`.
 
-Lakehouses in every workspace: `bronze`, `silver`, `gold`.
+Lakehouses in every workspace: `bronze`, `silver`, `gold`, plus `logging` for run data ([ADR 0016](../adr/0016-metadata-driven-orchestration.md)).
 
 ## Fabric items
 
 | Item | Pattern | Example |
 |---|---|---|
-| Lakehouse | the layer | `bronze`, `silver`, `gold` |
-| Notebook (load to Bronze) | `bronze_load_<source>_<entity>` | `bronze_load_ads_campaign` |
+| Lakehouse | the layer, or `logging` | `bronze`, `silver`, `gold`, `logging` |
+| Notebook (load to Bronze) | `bronze_load` (one generic notebook; each source entity is a config row) | `bronze_load` |
 | Notebook (Silver) | `silver_clean_<entity>` | `silver_clean_campaign` |
 | Notebook (Gold) | `gold_build_<table>` | `gold_build_ad_spend_daily` |
+| Notebook (runs a layer) | `run_<layer>` | `run_silver` |
 | Notebook (shared helpers) | what it holds | `data_quality_checks` |
 | Data pipeline (copy) | `copy_<source>_to_bronze` | `copy_ads_to_bronze` |
 | Data pipeline (orchestration) | `<domain>_daily_run` | `marketing_daily_run` |
@@ -46,7 +47,7 @@ Lakehouse schemas are enabled ([ADR 0007](../adr/0007-lakehouse-schemas.md)). Fu
 | Gold: things (dimensions) | `<subject>` | `<entity>` (singular) | `gold.marketing.campaign` |
 | Gold: events (facts) | `<subject>` | `<event>_<grain>` | `gold.marketing.ad_spend_daily` |
 | Gold: summaries | `<subject>` | `<event>_<grain>` | `gold.marketing.ad_spend_monthly` |
-| Logging | `logging` | `<purpose>` | `bronze.logging.run_log`, `silver.logging.data_quality_result` |
+| Logging | `dbo`, in the `logging` lakehouse | `<purpose>` | `logging.dbo.run_log`, `logging.dbo.run_config` |
 
 The table's description says whether it is a dimension or a fact and states its grain.
 

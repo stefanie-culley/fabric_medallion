@@ -27,9 +27,9 @@ Full rules for each layer are in [02 Layer contracts](02-layer-contracts.md).
 
 ```
 Domain: Marketing
-├── marketing-dev    bronze  silver  gold  + notebooks, pipelines   (connected to Git)
-├── marketing-test   bronze  silver  gold  + notebooks, pipelines   (deployed)
-└── marketing-prod   bronze  silver  gold  + notebooks, pipelines   (deployed)
+├── marketing-dev    bronze  silver  gold  logging  + notebooks, pipelines   (connected to Git)
+├── marketing-test   bronze  silver  gold  logging  + notebooks, pipelines   (deployed)
+└── marketing-prod   bronze  silver  gold  logging  + notebooks, pipelines   (deployed)
 ```
 
 - A **domain** groups a business area's workspaces.
@@ -41,7 +41,7 @@ Domain: Marketing
 
 | Fabric item | Used for |
 |---|---|
-| Lakehouse | Storing Bronze/Silver/Gold Delta tables and raw files |
+| Lakehouse | Storing Bronze/Silver/Gold Delta tables and raw files; `logging` holds run config and logs |
 | Data pipeline (Data Factory) | Copying data from sources into Bronze; orchestrating notebooks |
 | Notebook (PySpark / Spark SQL) | All transformations Bronze → Silver → Gold |
 | Dataflow Gen2 | Only for low-volume, analyst-owned sources. Must still land in Bronze. |

@@ -11,7 +11,7 @@ batch_id = "manual"
 source_table = "bronze.ads.campaign"   # <lakehouse>.<schema>.<table>
 target_table = "marketing.campaign"    # <schema>.<table> in silver
 business_key = ["campaign_id"]
-source_time_zone = "America/Los_Angeles"   # source records local time without offset (ADR 0014); from the ingestion config
+source_time_zone = "America/Los_Angeles"   # source records local time without offset (ADR 0014); set from run_config
 full_refresh = False
 max_fail_ratio = 0.05                  # fail the run if more than 5% of rows are quarantined
 
