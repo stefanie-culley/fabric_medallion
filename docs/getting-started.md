@@ -70,6 +70,8 @@ Import each notebook: in `marketing-dev`, **Import** → **Notebook** → **From
 
 The `.py` files next to them hold the same code for reading on GitHub. If you paste a `.py` file instead, Fabric puts it all in one cell; split it at each `# %%` line, and keep `%run` alone in its cell.
 
+**The parameters cell matters.** A pipeline passes values (such as `batch_id`) by adding them right after the cell marked **Parameters**. If no cell is marked, the notebook's own defaults overwrite them and the run silently uses `batch_id = manual`. Check that the parameters cell shows the **Parameters** label (cell **...** → **Toggle parameter cell**).
+
 Set the default lakehouse in the notebook's **Explorer** pane: **Add data items** → pick the lakehouse.
 
 ## 7. Run it
