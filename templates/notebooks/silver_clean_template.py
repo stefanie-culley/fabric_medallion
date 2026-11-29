@@ -69,7 +69,7 @@ if not full_refresh:
 rows_read = bronze.count()
 
 # %% Check, convert, deduplicate
-valid, quarantined = run_checks(standardize(bronze), checks, table_name=target_table, batch_id=batch_id)
+valid, quarantined = run_checks(standardize(bronze), checks, table_name=target_table, batch_id=batch_id, layer="silver")
 
 df = convert_types(valid)
 

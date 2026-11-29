@@ -108,7 +108,7 @@ def exists_in(column: str, reference: DataFrame, reference_column: str, severity
 
 # %% Run a list of checks
 def run_checks(df: DataFrame, checks: list, table_name: str, batch_id: str,
-               write_results: bool = True) -> tuple:
+               layer: str = "silver", write_results: bool = True) -> tuple:
     """Run every check, log one result row per check, and split the data.
 
     Returns (valid_rows, quarantined_rows). Quarantined rows carry `_failed_rule` and
@@ -123,7 +123,7 @@ def run_checks(df: DataFrame, checks: list, table_name: str, batch_id: str,
         marked = check.mark_failures(marked).cache()
         rows_checked = marked.count()
         rows_failed = marked.filter("_failed").count()
-        results.append((batch_id, table_name, check.rule_name, check.severity,
+        results.append((batch_id, layer, table_name, check.rule_name, check.severity,
                         rows_checked, rows_failed, rows_failed == 0, checked_at))
         if check.severity == BLOCKING:
             first_failure = F.col("_failed") & F.col("_failed_rule").isNull()
@@ -134,9 +134,9 @@ def run_checks(df: DataFrame, checks: list, table_name: str, batch_id: str,
     if write_results and results:
         spark.createDataFrame(
             results,
-            "batch_id string, table_name string, rule_name string, severity string, "
+            "batch_id string, layer string, table_name string, rule_name string, severity string, "
             "rows_checked long, rows_failed long, passed boolean, checked_at timestamp",
-        ).write.format("delta").mode("append").saveAsTable("logging.data_quality_result")
+        ).write.format("delta").mode("append").option("mergeSchema", "true").saveAsTable("logging.data_quality_result")
 
     valid_rows = marked.filter(F.col("_failed_rule").isNull()).drop("_failed_rule", "_failure_message")
     quarantined_rows = marked.filter(F.col("_failed_rule").isNotNull())

@@ -35,7 +35,7 @@ Quarantined rows are reviewed by the owning engineer. Fixed rows are reprocessed
 
 ## Results table
 
-`logging.dbo.data_quality_result`: `batch_id`, `table_name`, `rule_name`, `severity`, `rows_checked`, `rows_failed`, `passed`, `checked_at`.
+`logging.dbo.data_quality_result`: `batch_id`, `layer`, `table_name`, `rule_name`, `severity`, `rows_checked`, `rows_failed`, `passed`, `checked_at`.
 
 ## Tooling
 
