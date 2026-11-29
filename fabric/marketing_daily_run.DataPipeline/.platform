@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "marketing_daily_run"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "75dcfadc-51b2-8140-4b38-f7131f85555d"
+  }
+}
