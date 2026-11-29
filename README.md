@@ -54,6 +54,7 @@ This repository is the team's standard for building lakehouse solutions in **Mic
 - [ADR 0013 — Plain English names, no type codes](adr/0013-plain-english-names.md)
 - [ADR 0014 — UTC timestamps, with an offset column where local time matters](adr/0014-utc-timestamps-with-offset.md)
 - [ADR 0015 — Small paid capacity (F2) from the Azure free credit](adr/0015-f2-capacity-from-azure-credit.md)
+- [ADR 0016 — Metadata-driven orchestration: one stage per layer](adr/0016-metadata-driven-orchestration.md)
 
 ## Changing the standard
 
