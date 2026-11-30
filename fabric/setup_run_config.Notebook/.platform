@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "setup_run_config",
+    "description": "Create and fill logging.dbo.run_config"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "385a0cc4-b292-4e7c-9296-d97049a5210f"
+  }
+}
