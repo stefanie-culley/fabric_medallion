@@ -33,9 +33,9 @@ Option 1.
 - Notebooks are referenced by their logical ID from Git (`.platform`), so generated pipelines work in every environment.
 - `runMultiple` (`run_<layer>` notebooks) stays as a fallback if F2 proves too slow; decided after a timing test.
 
-**DECIDE:** where the config the generator reads lives:
-- a) a file in the repo (e.g. `config/run_config.json`), read by the generator, and loaded into `control.config.run_config` by `setup_run_config`
-- b) the `control.config.run_config` table only; the generator runs in a Fabric notebook and posts pipelines with the REST API
+**Config lives in a file in the repo:** `config/run_config.json` holds the Bronze sources (`bronze_metadata`) and the run rows (`run_config`). It's the single source of truth, and changes are reviewed in pull requests.
+- The generator reads it and writes the layer pipelines **and** the `setup_run_config` notebook (whose rows load the same config into `control.config.*` for the notebooks that read it, such as `bronze_load`). Fabric notebooks can't read repo files, so the generator copies the rows in.
+- Generator: `scripts/generate_pipelines.py`, run locally before committing to `dev`.
 
 **DECIDE:** pipeline names: e.g. `marketing_bronze_run`, `marketing_silver_run`, `marketing_gold_run`, called by `marketing_daily_run`.
 
