@@ -1,6 +1,6 @@
 # ADR 0016 — Metadata-driven orchestration: one stage per layer
 
-- **Status:** Accepted
+- **Status:** Accepted; orchestration part superseded by [ADR 0017](0017-generated-pipelines.md)
 - **Date:** 2026-11-29
 - **Deciders:** Data team
 
