@@ -1,6 +1,7 @@
 # Notebook: bronze_load  (one generic notebook for every source entity, ADR 0016)
 # Import the .ipynb version into Fabric, or copy in; each "# %%" block is one cell.
-# Default lakehouse: bronze. Run by run_bronze with parameters from logging.dbo.run_config.
+# Default lakehouse: bronze. Run by run_bronze with parameters from control.config.run_config;
+# source details (file format) come from control.config.bronze_metadata.
 # Contract: append-only, data as received, required metadata columns.
 # See standards/02-layer-contracts.md and standards/04-ingestion-and-orchestration.md
 
@@ -9,14 +10,20 @@ batch_id = "manual"                 # pipeline run ID, passed by run_bronze
 load_date = "*"                     # ingest date (YYYY-MM-DD); "*" loads every ingest_date folder (backfill)
 source_system = ""                  # e.g. "ads"; from run_config
 source_entity = ""                  # e.g. "campaign"; from run_config
-file_format = "csv"                 # csv | json | parquet
 
 # %%
 from datetime import datetime, timezone
 from pyspark.sql import functions as F
 
 if not source_system or not source_entity:
-    raise ValueError("source_system and source_entity are required (set them in logging.dbo.run_config)")
+    raise ValueError("source_system and source_entity are required (set them in control.config.run_config)")
+
+source = (spark.table("control.config.bronze_metadata")
+          .filter((F.col("source_system") == source_system) & (F.col("source_entity") == source_entity))
+          .collect())
+if not source:
+    raise ValueError(f"No row for {source_system}.{source_entity} in control.config.bronze_metadata")
+file_format = source[0]["file_format"]   # csv | json | parquet
 
 started_at = datetime.now(timezone.utc)
 target_table = f"{source_system}.{source_entity}"   # <schema>.<table> in bronze; also the run_config object_name
@@ -57,7 +64,7 @@ if rows_read == 0:
    .option("mergeSchema", "true")   # new source columns are allowed in Bronze; DQ flags them
    .saveAsTable(target_table))
 
-# %% Run log  (central log in the logging lakehouse, by full name)
+# %% Run log  (central log in the control lakehouse, by full name; append-only, retried)
 log = spark.createDataFrame([(
     batch_id, None, "bronze_load", "bronze", target_table,
     started_at, datetime.now(timezone.utc), "succeeded",
@@ -65,6 +72,14 @@ log = spark.createDataFrame([(
 )], "batch_id string, pipeline_name string, notebook_name string, layer string, target_table string, "
    "started_at timestamp, ended_at timestamp, status string, rows_read long, rows_inserted long, "
    "rows_updated long, rows_deleted long, rows_quarantined long, error_message string")
-log.write.format("delta").mode("append").saveAsTable("logging.dbo.run_log")
+import time
+for attempt in range(3):   # many notebooks append at once; Delta occasionally rejects a commit, so retry
+    try:
+        log.write.format("delta").mode("append").saveAsTable("control.logging.medallion_pipeline")
+        break
+    except Exception:
+        if attempt == 2:
+            raise
+        time.sleep(5)
 
 notebookutils.notebook.exit(str(rows_read))
