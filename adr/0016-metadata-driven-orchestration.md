@@ -47,21 +47,24 @@ One row per object per layer. Replaces `logging.ingest_config` in [standard 04](
 ### Bronze is one generic notebook
 `bronze_load` loads any source; each source entity is a config row (`{"source_system": "ads", "source_entity": "campaign", "file_format": "csv"}`). This replaces `bronze_load_<source>_<entity>` in [standard 03](../standards/03-naming.md). Silver and Gold keep one notebook per entity or table, because their logic differs.
 
-### A `config` lakehouse: a `config` schema and a `logging` schema
+### One lakehouse for config and logs, with a `config` schema and a `logging` schema
+Research: [config and log storage](../docs/research/fabric-config-and-log-storage.md). Microsoft's samples and the main community frameworks keep config and logs in **one** store, split by schema.
 
-> **DECIDE:** where config and logs live is still open; research in progress ([fabric-config-and-log-storage](../docs/research/fabric-config-and-log-storage.md)). Wanted names: `config.run_config`, `config.bronze_metadata`, `logging.medallion_pipeline`. Options: two lakehouses `config` and `logging` with schemas off; two lakehouses with schemas on; one lakehouse with `config` and `logging` schemas; or a SQL database. The table below is the current draft.
-A fourth lakehouse, `config`, holds everything *about* the runs, so Bronze stays "as received". Config (input, decided by people, kept in Git) and logs (output, written by runs) are separate schemas:
+**DECIDE:** the lakehouse name (shown as `<name>` below).
 
 | Schema | Table | Holds |
 |---|---|---|
-| `config` | `config.config.run_config` | What to run (the config table above); other configuration later |
-| `logging` | `config.logging.run_log` | One row per notebook run, including failures |
-| `logging` | `config.logging.data_quality_result` | One row per check |
-| `logging` | `config.logging.watermark` | Incremental load watermarks |
+| `config` | `<name>.config.run_config` | What to run (the config table above) |
+| `config` | `<name>.config.bronze_metadata` | Source details for Bronze (source system, entity, file format, time zone) |
+| `logging` | `<name>.logging.medallion_pipeline` | One row per notebook run, including failures |
+| `logging` | `<name>.logging.data_quality_result` | One row per check |
+| `logging` | `<name>.logging.watermark` | Incremental load watermarks |
 
-Every notebook reads and writes these by full name. This replaces the `logging` schema inside each layer's lakehouse ([ADR 0007](0007-lakehouse-schemas.md)).
+- Every notebook reads and writes these by full name. This replaces the `logging` schema inside each layer's lakehouse ([ADR 0007](0007-lakehouse-schemas.md)).
+- Lakehouse tables aren't deployed with their rows, so config rows live in Git in a setup notebook (`setup_run_config`) and are loaded in each environment.
+- Logs are append-only (never updated), with a small retry around the write, because many notebooks write at once.
 
-Revised the same day: the first version used a `logging` lakehouse holding config and logs together; then a `metadata` lakehouse; finally a `config` lakehouse with a `config` schema and a `logging` schema.
+**For scale or production, use a Fabric SQL database instead of a lakehouse.** It's what Microsoft's samples and the main frameworks use: row-level edits, frequent log writes and config kept in Git all fit better. It isn't used here only because, on F2, it holds most of the capacity while online and would compete with Spark during every run.
 
 ### Restart
 Notebooks are idempotent (Bronze deletes its own batch before reloading; Silver merges; Gold overwrites). To restart, run the pipeline with the failed run's `batch_id`: succeeded objects are skipped, failed ones and anything after them run again.
