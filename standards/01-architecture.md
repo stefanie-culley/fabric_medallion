@@ -41,7 +41,7 @@ Domain: Marketing
 
 | Fabric item | Used for |
 |---|---|
-| Lakehouse | Storing Bronze/Silver/Gold Delta tables and raw files; `config` holds run config, metadata and logs |
+| Lakehouse | Storing Bronze/Silver/Gold Delta tables and raw files; `config` holds run config and logs |
 | Data pipeline (Data Factory) | Copying data from sources into Bronze; orchestrating notebooks |
 | Notebook (PySpark / Spark SQL) | All transformations Bronze → Silver → Gold |
 | Dataflow Gen2 | Only for low-volume, analyst-owned sources. Must still land in Bronze. |

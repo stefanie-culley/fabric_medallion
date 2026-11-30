@@ -47,20 +47,19 @@ One row per object per layer. Replaces `logging.ingest_config` in [standard 04](
 ### Bronze is one generic notebook
 `bronze_load` loads any source; each source entity is a config row (`{"source_system": "ads", "source_entity": "campaign", "file_format": "csv"}`). This replaces `bronze_load_<source>_<entity>` in [standard 03](../standards/03-naming.md). Silver and Gold keep one notebook per entity or table, because their logic differs.
 
-### A `config` lakehouse: config, metadata and logs, in separate schemas
-A fourth lakehouse, `config`, holds everything *about* the runs, so Bronze stays "as received". Each kind of data has its own schema:
+### A `config` lakehouse: a `config` schema and a `logging` schema
+A fourth lakehouse, `config`, holds everything *about* the runs, so Bronze stays "as received". Config (input, decided by people, kept in Git) and logs (output, written by runs) are separate schemas:
 
 | Schema | Table | Holds |
 |---|---|---|
 | `config` | `config.config.run_config` | What to run (the config table above); other configuration later |
-| `metadata` | (none yet) | Descriptive metadata, e.g. table descriptions, when needed |
 | `logging` | `config.logging.run_log` | One row per notebook run, including failures |
 | `logging` | `config.logging.data_quality_result` | One row per check |
 | `logging` | `config.logging.watermark` | Incremental load watermarks |
 
 Every notebook reads and writes these by full name. This replaces the `logging` schema inside each layer's lakehouse ([ADR 0007](0007-lakehouse-schemas.md)).
 
-Revised the same day: the first version used a `logging` lakehouse holding config and logs together; then a `metadata` lakehouse; finally `config`, with separate schemas for config, metadata and logs.
+Revised the same day: the first version used a `logging` lakehouse holding config and logs together; then a `metadata` lakehouse; finally a `config` lakehouse with a `config` schema and a `logging` schema.
 
 ### Restart
 Notebooks are idempotent (Bronze deletes its own batch before reloading; Silver merges; Gold overwrites). To restart, run the pipeline with the failed run's `batch_id`: succeeded objects are skipped, failed ones and anything after them run again.

@@ -14,7 +14,7 @@ General rules:
 
 `<domain>-<env>`, e.g. `marketing-dev`, `marketing-prod`. `<env>` is one of `dev`, `test`, `prod`.
 
-Lakehouses in every workspace: `bronze`, `silver`, `gold`, plus `config` for run config, metadata and logs ([ADR 0016](../adr/0016-metadata-driven-orchestration.md)).
+Lakehouses in every workspace: `bronze`, `silver`, `gold`, plus `config` for run config and logs ([ADR 0016](../adr/0016-metadata-driven-orchestration.md)).
 
 ## Fabric items
 
@@ -48,7 +48,6 @@ Lakehouse schemas are enabled ([ADR 0007](../adr/0007-lakehouse-schemas.md)). Fu
 | Gold: events (facts) | `<subject>` | `<event>_<grain>` | `gold.marketing.ad_spend_daily` |
 | Gold: summaries | `<subject>` | `<event>_<grain>` | `gold.marketing.ad_spend_monthly` |
 | Run config | `config`, in the `config` lakehouse | `<purpose>` | `config.config.run_config` |
-| Metadata | `metadata`, in the `config` lakehouse | `<purpose>` | (none yet) |
 | Logs | `logging`, in the `config` lakehouse | `<purpose>` | `config.logging.run_log`, `config.logging.data_quality_result` |
 
 The table's description says whether it is a dimension or a fact and states its grain.
