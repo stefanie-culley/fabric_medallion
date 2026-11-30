@@ -14,8 +14,8 @@ Copy into the PR description and tick each item, or explain why it doesn't apply
 ## Reliability
 - [ ] Re-running with the same parameters gives the same result (idempotent)
 - [ ] No hard-coded environment names, dates, or paths — parameters only
-- [ ] Writes to `config.logging.run_log` (full name)
-- [ ] Has a row in `config.config.run_config` (layer, notebook, parameters, dependencies)
+- [ ] Writes to `control.logging.medallion_pipeline` (full name)
+- [ ] Has a row in `control.config.run_config` (layer, notebook, parameters, dependencies)
 - [ ] Watermark updated only after a successful write
 
 ## Quality

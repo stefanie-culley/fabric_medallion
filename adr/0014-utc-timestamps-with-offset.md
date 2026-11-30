@@ -22,7 +22,7 @@ SQL Server has `datetimeoffset`, which stores a time together with its UTC offse
 ### Sources without an offset
 Most sources record local clock time with no offset (e.g. `2026-05-01 09:15:00`).
 - Find the source's time zone from the system's settings or documentation. It is usually one zone per source.
-- Record it per source as an IANA name (`source_time_zone`, e.g. `America/New_York`) in the config table (`config.config.run_config`, [ADR 0016](0016-metadata-driven-orchestration.md)), not hard-coded in notebooks.
+- Record it per source as an IANA name (`source_time_zone`, e.g. `America/New_York`) in the config table (`control.config.run_config`, [ADR 0016](0016-metadata-driven-orchestration.md)), not hard-coded in notebooks.
 - Silver converts to UTC with that zone (`to_utc_timestamp`) and, where local time matters, stores the zone in `<name>_time_zone`.
 - If nobody knows the zone, **don't guess**: keep the value as `timestamp_ntz` (no time zone) and flag it in the table documentation.
 
