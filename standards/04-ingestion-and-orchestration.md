@@ -18,7 +18,7 @@ Transformations are not done in Copy activities or Dataflows beyond what's neede
 | Pattern | When | How |
 |---|---|---|
 | Full load | Small reference tables (< ~1M rows) or sources without a reliable change column | Bronze: append whole extract with new `_batch_id`. Silver: MERGE on business key, then handle deletes (rows missing from the latest batch). |
-| Incremental (watermark) | Source has a reliable `modified_at` or increasing ID | Store the high watermark in `logging.dbo.watermark`; extract `> last watermark`; update the watermark **only after** the Silver load succeeds. |
+| Incremental (watermark) | Source has a reliable `modified_at` or increasing ID | Store the high watermark in `metadata.logging.watermark`; extract `> last watermark`; update the watermark **only after** the Silver load succeeds. |
 | Change data capture | Source provides CDC or change tracking | Land change records in Bronze; apply inserts/updates/deletes in Silver via MERGE. |
 
 ## Idempotency rules
@@ -32,7 +32,7 @@ Transformations are not done in Copy activities or Dataflows beyond what's neede
 
 All three layers are driven by one config table, not by editing pipelines ([ADR 0016](../adr/0016-metadata-driven-orchestration.md)). Adding a source or table means adding a row (plus a Silver or Gold notebook).
 
-`logging.dbo.run_config`, one row per object per layer:
+`metadata.config.run_config`, one row per object per layer:
 
 | Column | Example | Meaning |
 |---|---|---|
@@ -61,7 +61,7 @@ Copy activities that land files before Bronze (`copy_<source_system>_to_bronze`)
 
 ## Logging
 
-Every notebook writes one row per run to `logging.dbo.run_log`, by full name. The `run_<layer>` notebook also writes a `failed` row for any child that failed:
+Every notebook writes one row per run to `metadata.logging.run_log`, by full name. The `run_<layer>` notebook also writes a `failed` row for any child that failed:
 
 `batch_id`, `pipeline_name`, `notebook_name`, `layer`, `target_table`, `started_at`, `ended_at`, `status`, `rows_read`, `rows_inserted`, `rows_updated`, `rows_deleted`, `rows_quarantined`, `error_message`
 
