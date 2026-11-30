@@ -14,13 +14,13 @@ General rules:
 
 `<domain>-<env>`, e.g. `marketing-dev`, `marketing-prod`. `<env>` is one of `dev`, `test`, `prod`.
 
-Lakehouses in every workspace: `bronze`, `silver`, `gold`, plus `metadata` for run config and logs ([ADR 0016](../adr/0016-metadata-driven-orchestration.md)).
+Lakehouses in every workspace: `bronze`, `silver`, `gold`, plus `config` for run config, metadata and logs ([ADR 0016](../adr/0016-metadata-driven-orchestration.md)).
 
 ## Fabric items
 
 | Item | Pattern | Example |
 |---|---|---|
-| Lakehouse | the layer, or `metadata` | `bronze`, `silver`, `gold`, `metadata` |
+| Lakehouse | the layer, or `config` | `bronze`, `silver`, `gold`, `config` |
 | Notebook (load to Bronze) | `bronze_load` (one generic notebook; each source entity is a config row) | `bronze_load` |
 | Notebook (Silver) | `silver_clean_<entity>` | `silver_clean_campaign` |
 | Notebook (Gold) | `gold_build_<table>` | `gold_build_ad_spend_daily` |
@@ -47,8 +47,9 @@ Lakehouse schemas are enabled ([ADR 0007](../adr/0007-lakehouse-schemas.md)). Fu
 | Gold: things (dimensions) | `<subject>` | `<entity>` (singular) | `gold.marketing.campaign` |
 | Gold: events (facts) | `<subject>` | `<event>_<grain>` | `gold.marketing.ad_spend_daily` |
 | Gold: summaries | `<subject>` | `<event>_<grain>` | `gold.marketing.ad_spend_monthly` |
-| Run config | `config`, in the `metadata` lakehouse | `<purpose>` | `metadata.config.run_config` |
-| Logs | `logging`, in the `metadata` lakehouse | `<purpose>` | `metadata.logging.run_log`, `metadata.logging.data_quality_result` |
+| Run config | `config`, in the `config` lakehouse | `<purpose>` | `config.config.run_config` |
+| Metadata | `metadata`, in the `config` lakehouse | `<purpose>` | (none yet) |
+| Logs | `logging`, in the `config` lakehouse | `<purpose>` | `config.logging.run_log`, `config.logging.data_quality_result` |
 
 The table's description says whether it is a dimension or a fact and states its grain.
 

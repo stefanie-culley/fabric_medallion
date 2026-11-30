@@ -30,7 +30,7 @@ Option 3.
 4. Builds a runMultiple DAG: one activity per row, with `dependencies` from the config, `timeoutPerCellInSeconds` from the config (the default of 90 seconds is too short), `retry` 2, and an explicit `concurrency` (start at 2 on F2).
 5. Checks it with `validateDAG`, runs it, writes one `run_log` row per child (including failures from the exception), and **re-raises** any failure so the next stage doesn't start.
 
-### Config table: `metadata.config.run_config`
+### Config table: `config.config.run_config`
 One row per object per layer. Replaces `logging.ingest_config` in [standard 04](../standards/04-ingestion-and-orchestration.md).
 
 | Column | Example | Meaning |
@@ -47,19 +47,20 @@ One row per object per layer. Replaces `logging.ingest_config` in [standard 04](
 ### Bronze is one generic notebook
 `bronze_load` loads any source; each source entity is a config row (`{"source_system": "ads", "source_entity": "campaign", "file_format": "csv"}`). This replaces `bronze_load_<source>_<entity>` in [standard 03](../standards/03-naming.md). Silver and Gold keep one notebook per entity or table, because their logic differs.
 
-### A `metadata` lakehouse: config and logs, in separate schemas
-A fourth lakehouse, `metadata`, holds everything *about* the runs, so Bronze stays "as received". Config (input, decided by people, kept in Git) and logs (output, written by runs) are separate schemas:
+### A `config` lakehouse: config, metadata and logs, in separate schemas
+A fourth lakehouse, `config`, holds everything *about* the runs, so Bronze stays "as received". Each kind of data has its own schema:
 
 | Schema | Table | Holds |
 |---|---|---|
-| `config` | `metadata.config.run_config` | What to run (the config table above) |
-| `logging` | `metadata.logging.run_log` | One row per notebook run, including failures |
-| `logging` | `metadata.logging.data_quality_result` | One row per check |
-| `logging` | `metadata.logging.watermark` | Incremental load watermarks |
+| `config` | `config.config.run_config` | What to run (the config table above); other configuration later |
+| `metadata` | (none yet) | Descriptive metadata, e.g. table descriptions, when needed |
+| `logging` | `config.logging.run_log` | One row per notebook run, including failures |
+| `logging` | `config.logging.data_quality_result` | One row per check |
+| `logging` | `config.logging.watermark` | Incremental load watermarks |
 
 Every notebook reads and writes these by full name. This replaces the `logging` schema inside each layer's lakehouse ([ADR 0007](0007-lakehouse-schemas.md)).
 
-Revised the same day: the first version put config and logs together in a `logging` lakehouse; they were split because config and logs are unrelated.
+Revised the same day: the first version used a `logging` lakehouse holding config and logs together; then a `metadata` lakehouse; finally `config`, with separate schemas for config, metadata and logs.
 
 ### Restart
 Notebooks are idempotent (Bronze deletes its own batch before reloading; Silver merges; Gold overwrites). To restart, run the pipeline with the failed run's `batch_id`: succeeded objects are skipped, failed ones and anything after them run again.
