@@ -1,6 +1,6 @@
 # ADR 0016 — Metadata-driven orchestration: one stage per layer
 
-- **Status:** Accepted
+- **Status:** Accepted, except where marked **DECIDE**
 - **Date:** 2026-11-29
 - **Deciders:** Data team
 
@@ -48,6 +48,8 @@ One row per object per layer. Replaces `logging.ingest_config` in [standard 04](
 `bronze_load` loads any source; each source entity is a config row (`{"source_system": "ads", "source_entity": "campaign", "file_format": "csv"}`). This replaces `bronze_load_<source>_<entity>` in [standard 03](../standards/03-naming.md). Silver and Gold keep one notebook per entity or table, because their logic differs.
 
 ### A `config` lakehouse: a `config` schema and a `logging` schema
+
+> **DECIDE:** where config and logs live is still open; research in progress ([fabric-config-and-log-storage](../docs/research/fabric-config-and-log-storage.md)). Wanted names: `config.run_config`, `config.bronze_metadata`, `logging.medallion_pipeline`. Options: two lakehouses `config` and `logging` with schemas off; two lakehouses with schemas on; one lakehouse with `config` and `logging` schemas; or a SQL database. The table below is the current draft.
 A fourth lakehouse, `config`, holds everything *about* the runs, so Bronze stays "as received". Config (input, decided by people, kept in Git) and logs (output, written by runs) are separate schemas:
 
 | Schema | Table | Holds |
