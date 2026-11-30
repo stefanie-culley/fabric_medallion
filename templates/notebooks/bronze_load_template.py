@@ -1,22 +1,25 @@
-# Template: Bronze ingest notebook  (bronze_load_<source_system>_<entity>)
-# Copy into a Fabric notebook; each "# %%" block is one cell.
-# Default lakehouse: bronze
+# Notebook: bronze_load  (one generic notebook for every source entity, ADR 0016)
+# Import the .ipynb version into Fabric, or copy in; each "# %%" block is one cell.
+# Default lakehouse: bronze. Run by run_bronze with parameters from logging.dbo.run_config.
 # Contract: append-only, data as received, required metadata columns.
-# See standards/02-layer-contracts.md
+# See standards/02-layer-contracts.md and standards/04-ingestion-and-orchestration.md
 
-# %% [parameters]  -- mark this cell as the Parameters cell in Fabric
-batch_id = "manual"                 # pipeline run ID, passed by <domain>_daily_run
-load_date = "2026-01-01"            # ingest date (YYYY-MM-DD)
-source_system = "ads"
-source_entity = "campaign"
+# %% [parameters]
+batch_id = "manual"                 # pipeline run ID, passed by run_bronze
+load_date = "*"                     # ingest date (YYYY-MM-DD); "*" loads every ingest_date folder (backfill)
+source_system = ""                  # e.g. "ads"; from run_config
+source_entity = ""                  # e.g. "campaign"; from run_config
 file_format = "csv"                 # csv | json | parquet
-target_table = f"{source_system}.{source_entity}"   # <schema>.<table>
 
 # %%
 from datetime import datetime, timezone
 from pyspark.sql import functions as F
 
+if not source_system or not source_entity:
+    raise ValueError("source_system and source_entity are required (set them in logging.dbo.run_config)")
+
 started_at = datetime.now(timezone.utc)
+target_table = f"{source_system}.{source_entity}"   # <schema>.<table> in bronze; also the run_config object_name
 raw_path = f"Files/{source_system}/{source_entity}/ingest_date={load_date}/"
 
 # %% Read raw files exactly as received
@@ -54,14 +57,14 @@ if rows_read == 0:
    .option("mergeSchema", "true")   # new source columns are allowed in Bronze; DQ flags them
    .saveAsTable(target_table))
 
-# %% Run log  (logging.run_log in the default lakehouse)
+# %% Run log  (central log in the logging lakehouse, by full name)
 log = spark.createDataFrame([(
-    batch_id, None, f"bronze_load_{source_system}_{source_entity}", "bronze", target_table,
+    batch_id, None, "bronze_load", "bronze", target_table,
     started_at, datetime.now(timezone.utc), "succeeded",
     rows_read, rows_read, 0, 0, 0, None,
 )], "batch_id string, pipeline_name string, notebook_name string, layer string, target_table string, "
    "started_at timestamp, ended_at timestamp, status string, rows_read long, rows_inserted long, "
    "rows_updated long, rows_deleted long, rows_quarantined long, error_message string")
-log.write.format("delta").mode("append").saveAsTable("logging.run_log")
+log.write.format("delta").mode("append").saveAsTable("logging.dbo.run_log")
 
 notebookutils.notebook.exit(str(rows_read))

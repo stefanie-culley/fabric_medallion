@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "bronze_load",
+    "description": "Generic Bronze loader; parameters from logging.dbo.run_config"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5bc02876-7c04-4394-9c82-4e202a3cc0b3"
+  }
+}
