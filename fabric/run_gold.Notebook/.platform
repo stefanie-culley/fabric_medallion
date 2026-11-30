@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "run_gold",
+    "description": "Runs every enabled gold object from control.config.run_config"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "51088753-6d26-40bd-a87c-974edee3d5d1"
+  }
+}

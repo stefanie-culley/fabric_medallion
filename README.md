@@ -27,11 +27,12 @@ This repository is the team's standard for building lakehouse solutions in **Mic
 8. [Trial & cost](standards/08-trial-and-cost.md) — getting started without a paid capacity
 
 ### Templates
-- [Bronze ingest notebook](templates/notebooks/bronze_load_template.py)
+- [Bronze load notebook, generic](templates/notebooks/bronze_load_template.py)
 - [Silver transform notebook](templates/notebooks/silver_clean_template.py)
 - [Gold dimension notebook](templates/notebooks/gold_build_dimension_template.py)
 - [Gold fact notebook](templates/notebooks/gold_build_fact_template.py)
 - [Data quality checks notebook](templates/notebooks/data_quality_checks.py)
+- [Layer orchestrator notebook](templates/notebooks/run_layer_template.py) (`run_bronze`, `run_silver`, `run_gold`)
 - [PR checklist](templates/pr-checklist.md)
 
 ### Sample data

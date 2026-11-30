@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "run_bronze",
+    "description": "Runs every enabled bronze object from control.config.run_config"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "aa49893b-f588-42b5-b093-1d88d648a9cc"
+  }
+}

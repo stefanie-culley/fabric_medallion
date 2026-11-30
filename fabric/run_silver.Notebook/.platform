@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "run_silver",
+    "description": "Runs every enabled silver object from control.config.run_config"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "47c458f9-1575-4fa4-aa47-e51e7433da15"
+  }
+}
