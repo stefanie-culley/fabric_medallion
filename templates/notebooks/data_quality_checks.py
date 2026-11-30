@@ -19,10 +19,11 @@
 # Severity:
 #   "blocking" - failing rows are removed from valid_rows and returned in quarantined_rows
 #   "warning"  - rows stay in valid_rows; the failure is only logged
-# Every check writes one row to logging.data_quality_result.
+# Every check writes one row to control.logging.data_quality_result.
 
 # %%
 from dataclasses import dataclass
+import time
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
@@ -132,11 +133,19 @@ def run_checks(df: DataFrame, checks: list, table_name: str, batch_id: str,
         marked = marked.drop("_failed")
 
     if write_results and results:
-        spark.createDataFrame(
+        result_rows = spark.createDataFrame(
             results,
             "batch_id string, layer string, table_name string, rule_name string, severity string, "
             "rows_checked long, rows_failed long, passed boolean, checked_at timestamp",
-        ).write.format("delta").mode("append").option("mergeSchema", "true").saveAsTable("logging.data_quality_result")
+        )
+        for attempt in range(3):   # many notebooks append at once; Delta occasionally rejects a commit, so retry
+            try:
+                result_rows.write.format("delta").mode("append").saveAsTable("control.logging.data_quality_result")
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+                time.sleep(5)
 
     valid_rows = marked.filter(F.col("_failed_rule").isNull()).drop("_failed_rule", "_failure_message")
     quarantined_rows = marked.filter(F.col("_failed_rule").isNotNull())

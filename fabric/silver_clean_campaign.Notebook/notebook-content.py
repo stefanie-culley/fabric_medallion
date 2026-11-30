@@ -17,6 +17,9 @@
 # META         },
 # META         {
 # META           "id": "51833135-d74f-4bcc-8342-4780f21f5a85"
+# META         },
+# META         {
+# META           "id": "d99d7bb6-a329-40fb-af9a-191b85048de3"
 # META         }
 # META       ]
 # META     }
@@ -222,7 +225,15 @@ log = spark.createDataFrame([(
 )], "batch_id string, pipeline_name string, notebook_name string, layer string, target_table string, "
    "started_at timestamp, ended_at timestamp, status string, rows_read long, rows_inserted long, "
    "rows_updated long, rows_deleted long, rows_quarantined long, error_message string")
-log.write.format("delta").mode("append").saveAsTable("logging.run_log")
+import time
+for attempt in range(3):   # many notebooks append at once; Delta occasionally rejects a commit, so retry
+    try:
+        log.write.format("delta").mode("append").saveAsTable("control.logging.medallion_pipeline")
+        break
+    except Exception:
+        if attempt == 2:
+            raise
+        time.sleep(5)
 
 # METADATA ********************
 

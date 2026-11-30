@@ -17,22 +17,26 @@
 # META         },
 # META         {
 # META           "id": "1f69982a-5763-4a78-9382-ca4e2c953b06"
+# META         },
+# META         {
+# META           "id": "d99d7bb6-a329-40fb-af9a-191b85048de3"
 # META         }
 # META       ]
 # META     }
 # META   }
 # META }
 
+
 # MARKDOWN ********************
 
 # Shared notebook: data_quality_checks  
 # Reusable data quality checks for Silver notebooks. See standards/05-data-quality.md and ADR 0012.  
 # Copy into a Fabric notebook named `data_quality_checks`; each "# %%" block is one cell.  
-#   
+#  
 # Use it from another notebook:  
-#   
+#  
 #     %run data_quality_checks  
-#   
+#  
 #     checks = [  
 #         not_null("campaign_id"),  
 #         unique(["campaign_id"]),  
@@ -42,16 +46,16 @@
 #         exists_in("campaign_id", spark.read.table("silver.marketing.campaign"), "campaign_id"),  
 #     ]  
 #     valid_rows, quarantined_rows = run_checks(df, checks, table_name="marketing.campaign", batch_id=batch_id)  
-#   
+#  
 # Severity:  
 #   "blocking" - failing rows are removed from valid_rows and returned in quarantined_rows  
 #   "warning"  - rows stay in valid_rows; the failure is only logged  
-# Every check writes one row to logging.data_quality_result.
-
+# Every check writes one row to control.logging.data_quality_result.  
 
 # CELL ********************
 
 from dataclasses import dataclass
+import time
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
@@ -153,7 +157,7 @@ def exists_in(column: str, reference: DataFrame, reference_column: str, severity
 
 # Run a list of checks
 def run_checks(df: DataFrame, checks: list, table_name: str, batch_id: str,
-               write_results: bool = True) -> tuple:
+               layer: str = "silver", write_results: bool = True) -> tuple:
     """Run every check, log one result row per check, and split the data.
 
     Returns (valid_rows, quarantined_rows). Quarantined rows carry `_failed_rule` and
@@ -168,7 +172,7 @@ def run_checks(df: DataFrame, checks: list, table_name: str, batch_id: str,
         marked = check.mark_failures(marked).cache()
         rows_checked = marked.count()
         rows_failed = marked.filter("_failed").count()
-        results.append((batch_id, table_name, check.rule_name, check.severity,
+        results.append((batch_id, layer, table_name, check.rule_name, check.severity,
                         rows_checked, rows_failed, rows_failed == 0, checked_at))
         if check.severity == BLOCKING:
             first_failure = F.col("_failed") & F.col("_failed_rule").isNull()
@@ -177,11 +181,19 @@ def run_checks(df: DataFrame, checks: list, table_name: str, batch_id: str,
         marked = marked.drop("_failed")
 
     if write_results and results:
-        spark.createDataFrame(
+        result_rows = spark.createDataFrame(
             results,
-            "batch_id string, table_name string, rule_name string, severity string, "
+            "batch_id string, layer string, table_name string, rule_name string, severity string, "
             "rows_checked long, rows_failed long, passed boolean, checked_at timestamp",
-        ).write.format("delta").mode("append").saveAsTable("logging.data_quality_result")
+        )
+        for attempt in range(3):   # many notebooks append at once; Delta occasionally rejects a commit, so retry
+            try:
+                result_rows.write.format("delta").mode("append").saveAsTable("control.logging.data_quality_result")
+                break
+            except Exception:
+                if attempt == 2:
+                    raise
+                time.sleep(5)
 
     valid_rows = marked.filter(F.col("_failed_rule").isNull()).drop("_failed_rule", "_failure_message")
     quarantined_rows = marked.filter(F.col("_failed_rule").isNotNull())
