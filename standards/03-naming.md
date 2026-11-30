@@ -24,10 +24,11 @@ Lakehouses in every workspace: `bronze`, `silver`, `gold`, plus `control` for ru
 | Notebook (load to Bronze) | `bronze_load` (one generic notebook; each source entity is a config row) | `bronze_load` |
 | Notebook (Silver) | `silver_clean_<entity>` | `silver_clean_campaign` |
 | Notebook (Gold) | `gold_build_<table>` | `gold_build_ad_spend_daily` |
-| Notebook (runs a layer) | `run_<layer>` | `run_silver` |
+| Notebook (runs a layer; fallback, [ADR 0017](../adr/0017-generated-pipelines.md)) | `run_<layer>` | `run_silver` |
 | Notebook (shared helpers) | what it holds | `data_quality_checks` |
 | Data pipeline (copy) | `copy_<source>_to_bronze` | `copy_ads_to_bronze` |
 | Data pipeline (orchestration) | `<domain>_daily_run` | `marketing_daily_run` |
+| Data pipeline (generated, one per layer) | `<domain>_<layer>_run` | `marketing_bronze_run` |
 | Dataflow Gen2 | `load_<what>` | `load_budget_spreadsheet` |
 | Semantic model | `<domain>_model` | `marketing_model` |
 | Report | what it shows | `campaign_performance` |

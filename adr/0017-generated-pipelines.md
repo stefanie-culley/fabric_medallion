@@ -1,6 +1,6 @@
 # ADR 0017 — Generate Data Factory pipelines from metadata
 
-- **Status:** Accepted, except where marked **DECIDE**
+- **Status:** Accepted
 - **Date:** 2026-11-30
 - **Deciders:** Data team
 - **Supersedes:** the orchestration part of [ADR 0016](0016-metadata-driven-orchestration.md) (`run_<layer>` notebooks with `runMultiple`). ADR 0016's `control` lakehouse, config and logging tables, and restart rules still apply.
@@ -37,7 +37,7 @@ Option 1.
 - The generator reads it and writes the layer pipelines **and** the `setup_run_config` notebook (whose rows load the same config into `control.config.*` for the notebooks that read it, such as `bronze_load`). Fabric notebooks can't read repo files, so the generator copies the rows in.
 - Generator: `scripts/generate_pipelines.py`, run locally before committing to `dev`.
 
-**DECIDE:** pipeline names: e.g. `marketing_bronze_run`, `marketing_silver_run`, `marketing_gold_run`, called by `marketing_daily_run`.
+**Pipeline names:** `<domain>_<layer>_run` for the generated layer pipelines (`marketing_bronze_run`, `marketing_silver_run`, `marketing_gold_run`), called in order by `<domain>_daily_run` (`marketing_daily_run`).
 
 ## Consequences
 - Each object is its own activity in the pipeline: visible, monitored, retried and timed out on its own.
